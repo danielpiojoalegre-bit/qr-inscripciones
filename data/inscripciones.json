@@ -1,0 +1,26 @@
+[
+  {
+    "numero": "INS-001",
+    "nombre": "Ana Pérez",
+    "documento": "30.111.222",
+    "curso": "Primer año",
+    "fecha": "2026-03-01",
+    "estado": "Confirmada"
+  },
+  {
+    "numero": "INS-002",
+    "nombre": "Lucas Gómez",
+    "documento": "35.444.555",
+    "curso": "Taller de inicio",
+    "fecha": "2026-03-04",
+    "estado": "Pendiente"
+  },
+  {
+    "numero": "INS-003",
+    "nombre": "María López",
+    "documento": "28.777.888",
+    "curso": "Segundo año",
+    "fecha": "2026-02-18",
+    "estado": "Lista de espera"
+  }
+]

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Imprimir QR</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body data-page="imprimir">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="barra no-print">
+      <a class="marca" href="index.html">Inscripciones</a>
+      <nav>
+        <a href="index.html">Buscar</a>
+      </nav>
+    </header>
+    <main id="contenido" class="pagina pagina-impresion">
+      <div class="no-print intro-impresion">
+        <p class="ojo">Hoja para imprimir</p>
+        <h1>QR de inscripción</h1>
+        <p class="lead">Cada código abre la ficha en este sitio. Imprimí la hoja cuando la página ya esté publicada, así el celular puede abrirla desde cualquier lugar.</p>
+        <button id="boton-imprimir" type="button">Imprimir</button>
+        <p id="aviso-origen" class="aviso" hidden></p>
+      </div>
+      <div id="hoja" class="hoja" aria-live="polite">
+        <p class="estado-carga">Preparando códigos…</p>
+      </div>
+    </main>
+    <script src="qrcode.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
