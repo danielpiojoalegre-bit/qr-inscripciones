@@ -43,6 +43,24 @@ function filaDato(termino, valor) {
   return grupo;
 }
 
+const CLAVE_PROPIAS = "inscripciones-propias";
+
+function leerPropias() {
+  try {
+    const datos = JSON.parse(localStorage.getItem(CLAVE_PROPIAS) || "[]");
+    return Array.isArray(datos) ? datos : [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarPropia(inscripcion) {
+  const clave = normalizarNumero(inscripcion.numero);
+  const propias = leerPropias().filter((item) => normalizarNumero(item.numero) !== clave);
+  propias.push(inscripcion);
+  localStorage.setItem(CLAVE_PROPIAS, JSON.stringify(propias));
+}
+
 async function cargarInscripciones() {
   const respuesta = await fetch(ARCHIVO_DATOS);
   if (!respuesta.ok) {
@@ -52,7 +70,10 @@ async function cargarInscripciones() {
   if (!Array.isArray(datos)) {
     throw new Error("El archivo de inscripciones no tiene el formato esperado.");
   }
-  return datos;
+  const mapa = new Map();
+  for (const item of datos) mapa.set(normalizarNumero(item.numero), item);
+  for (const item of leerPropias()) mapa.set(normalizarNumero(item.numero), item);
+  return [...mapa.values()];
 }
 
 function buscarInscripcion(lista, numero) {
@@ -204,8 +225,32 @@ async function iniciarImpresion() {
   }
 }
 
+function valorFormulario(datos, campo) {
+  return String(datos.get(campo) || "").trim();
+}
+
+function iniciarCarga() {
+  const formulario = document.querySelector("#form-cargar");
+  formulario?.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const datos = new FormData(formulario);
+    const inscripcion = {
+      numero: normalizarNumero(datos.get("numero")),
+      nombre: valorFormulario(datos, "nombre"),
+      documento: valorFormulario(datos, "documento"),
+      curso: valorFormulario(datos, "curso"),
+      fecha: valorFormulario(datos, "fecha"),
+      estado: valorFormulario(datos, "estado"),
+    };
+    if (!inscripcion.numero) return;
+    guardarPropia(inscripcion);
+    location.href = urlDeLaFicha(inscripcion.numero);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const pagina = document.body.dataset.page;
   if (pagina === "ficha") iniciarFicha();
   if (pagina === "imprimir") iniciarImpresion();
+  if (pagina === "cargar") iniciarCarga();
 });

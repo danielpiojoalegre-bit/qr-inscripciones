@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cargar inscripción</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body data-page="cargar">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="barra">
+      <a class="marca" href="index.html">Inscripciones</a>
+      <nav>
+        <a href="index.html">Buscar</a>
+        <a href="imprimir.html">Imprimir QR</a>
+      </nav>
+    </header>
+    <main id="contenido" class="pagina">
+      <p class="ojo">Tu inscripción</p>
+      <h1>Cargar un número</h1>
+      <p class="lead">Escribí el número y los datos que quieras ver al leer el QR. Guardalo en el mismo celular con el que después vas a escanear.</p>
+      <form id="form-cargar" class="buscar formulario">
+        <label for="numero">Número de inscripción
+          <input id="numero" name="numero" autocomplete="off" placeholder="INS-100" required>
+        </label>
+        <label for="nombre">Nombre
+          <input id="nombre" name="nombre" autocomplete="name">
+        </label>
+        <label for="documento">Documento
+          <input id="documento" name="documento" inputmode="numeric" autocomplete="off">
+        </label>
+        <label for="curso">Curso
+          <input id="curso" name="curso" autocomplete="off">
+        </label>
+        <label for="fecha">Fecha
+          <input id="fecha" name="fecha" type="date">
+        </label>
+        <label for="estado">Estado
+          <input id="estado" name="estado" placeholder="Confirmada" autocomplete="off">
+        </label>
+        <button type="submit">Guardar y ver ficha</button>
+      </form>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

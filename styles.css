@@ -360,3 +360,19 @@ button:disabled {
   opacity: 0.55;
   cursor: wait;
 }
+.formulario {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.formulario label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.formulario input {
+  width: 100%;
+  font-weight: 450;
+}
