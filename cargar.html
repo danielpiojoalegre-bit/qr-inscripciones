@@ -18,10 +18,11 @@
     <main id="contenido" class="pagina">
       <p class="ojo">Tu inscripción</p>
       <h1>Cargar un número</h1>
-      <p class="lead">Escribí el número y los datos que quieras ver al leer el QR. Guardalo en el mismo celular con el que después vas a escanear.</p>
-      <form id="form-cargar" class="buscar formulario">
+      <p class="lead">Escribí el número y los datos. Al guardar se abre la ficha, y ese enlace queda grabado para el QR.</p>
+      <form id="form-cargar" class="buscar formulario" action="inscripcion.html" method="get">
+        <input type="hidden" name="propia" value="1">
         <label for="numero">Número de inscripción
-          <input id="numero" name="numero" autocomplete="off" placeholder="INS-100" required>
+          <input id="numero" name="n" autocomplete="off" placeholder="INS-100" required>
         </label>
         <label for="nombre">Nombre
           <input id="nombre" name="nombre" autocomplete="name">
@@ -41,6 +42,6 @@
         <button type="submit">Guardar y ver ficha</button>
       </form>
     </main>
-    <script src="app.js"></script>
+    <script src="app.js?v=4"></script>
   </body>
 </html>

@@ -4,10 +4,19 @@ function normalizarNumero(valor) {
   return String(valor ?? "").trim().toUpperCase();
 }
 
-function urlDeLaFicha(numero) {
+const CAMPOS_FICHA = ["nombre", "documento", "curso", "fecha", "estado"];
+
+function urlDeLaFicha(inscripcion) {
+  const numero = typeof inscripcion === "string" ? inscripcion : inscripcion.numero;
   const carpeta = location.pathname.replace(/[^/]*$/, "");
   const url = new URL("inscripcion.html", location.origin + carpeta);
   url.searchParams.set("n", numero);
+  if (inscripcion && typeof inscripcion === "object" && inscripcion.propia) {
+    url.searchParams.set("propia", "1");
+    for (const campo of CAMPOS_FICHA) {
+      if (inscripcion[campo]) url.searchParams.set(campo, inscripcion[campo]);
+    }
+  }
   return url.toString();
 }
 
@@ -55,10 +64,14 @@ function leerPropias() {
 }
 
 function guardarPropia(inscripcion) {
-  const clave = normalizarNumero(inscripcion.numero);
-  const propias = leerPropias().filter((item) => normalizarNumero(item.numero) !== clave);
-  propias.push(inscripcion);
-  localStorage.setItem(CLAVE_PROPIAS, JSON.stringify(propias));
+  try {
+    const clave = normalizarNumero(inscripcion.numero);
+    const propias = leerPropias().filter((item) => normalizarNumero(item.numero) !== clave);
+    propias.push({ ...inscripcion, propia: true });
+    localStorage.setItem(CLAVE_PROPIAS, JSON.stringify(propias));
+  } catch {
+    // La ficha queda en el enlace aunque el navegador no permita memoria local.
+  }
 }
 
 async function cargarInscripciones() {
@@ -114,16 +127,37 @@ function dibujarFicha(contenedor, inscripcion) {
   const volver = elemento("a", null, "Buscar otro número");
   volver.href = "index.html";
   acciones.append(volver);
-  ficha.append(datos, acciones);
+  if (inscripcion.propia) {
+    ficha.append(datos, elemento("p", "aviso", "Inscripción guardada. El QR de esta ficha abre estos datos."), acciones);
+  } else {
+    ficha.append(datos, acciones);
+  }
   contenedor.replaceChildren(ficha);
   document.title = `${inscripcion.nombre || inscripcion.numero} · Inscripción`;
 }
 
+function inscripcionDesdeConsulta() {
+  const params = new URLSearchParams(location.search);
+  const numero = normalizarNumero(params.get("n") || params.get("numero"));
+  if (!numero) return null;
+  const inscripcion = { numero, propia: params.get("propia") === "1" };
+  for (const campo of CAMPOS_FICHA) inscripcion[campo] = (params.get(campo) || "").trim();
+  const traeDatos = inscripcion.propia || CAMPOS_FICHA.some((campo) => inscripcion[campo]);
+  return traeDatos ? inscripcion : null;
+}
+
 async function iniciarFicha() {
   const contenedor = document.querySelector("#ficha");
-  const numero = new URLSearchParams(location.search).get("n");
+  const params = new URLSearchParams(location.search);
+  const numero = params.get("n") || params.get("numero");
+  const consulta = inscripcionDesdeConsulta();
   if (!normalizarNumero(numero)) {
     mostrarMensaje(contenedor, "Falta el número de inscripción.", true);
+    return;
+  }
+  if (consulta) {
+    guardarPropia(consulta);
+    dibujarFicha(contenedor, consulta);
     return;
   }
 
@@ -133,7 +167,7 @@ async function iniciarFicha() {
     if (!inscripcion) {
       mostrarMensaje(
         contenedor,
-        `No hay una inscripción con el número ${numero.trim()}.`,
+        `No hay una inscripción con el número ${String(numero).trim()}.`,
         true
       );
       return;
@@ -162,7 +196,7 @@ function avisoDeOrigen() {
 
 async function dibujarTarjeta(inscripcion) {
   const tarjeta = elemento("article", "tarjeta");
-  const destino = urlDeLaFicha(inscripcion.numero);
+  const destino = urlDeLaFicha(inscripcion);
   tarjeta.dataset.url = destino;
   tarjeta.append(
     elemento("p", "numero", inscripcion.numero),
@@ -235,16 +269,17 @@ function iniciarCarga() {
     evento.preventDefault();
     const datos = new FormData(formulario);
     const inscripcion = {
-      numero: normalizarNumero(datos.get("numero")),
+      numero: normalizarNumero(datos.get("n") || datos.get("numero")),
       nombre: valorFormulario(datos, "nombre"),
       documento: valorFormulario(datos, "documento"),
       curso: valorFormulario(datos, "curso"),
       fecha: valorFormulario(datos, "fecha"),
       estado: valorFormulario(datos, "estado"),
+      propia: true,
     };
     if (!inscripcion.numero) return;
     guardarPropia(inscripcion);
-    location.href = urlDeLaFicha(inscripcion.numero);
+    location.href = urlDeLaFicha(inscripcion);
   });
 }
 
